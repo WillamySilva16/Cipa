@@ -27,7 +27,7 @@ const embaralha = (lista) => {
 }
 
 const normaliza = (s = '') =>
-  s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim()
+  s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().trim()
 
 const iniciais = (nome = '') => {
   const p = nome.trim().split(/\s+/).filter(Boolean)
@@ -159,6 +159,7 @@ function Votacao() {
   const [dados, setDados] = useState(null)
   const [escolha, setEscolha] = useState('')
   const [erro, setErro] = useState('')
+  const [encerrada, setEncerrada] = useState(false)
   const [carregando, setCarregando] = useState(false)
   const [busca, setBusca] = useState('')
   const [comprovante, setComprovante] = useState(null)
@@ -213,7 +214,8 @@ function Votacao() {
       window.history.pushState({ etapa: 'voto' }, '')
       setEtapa('voto')
     } catch (err) {
-      setErro(err.message)
+      if (/encerrada/i.test(err.message)) setEncerrada(true)
+      else setErro(err.message)
     } finally {
       setCarregando(false)
     }
@@ -228,7 +230,8 @@ function Votacao() {
       window.history.replaceState({ etapa: 'fim' }, '')
       setEtapa('fim')
     } catch (err) {
-      setErro(err.message)
+      if (/encerrada/i.test(err.message)) setEncerrada(true)
+      else setErro(err.message)
     } finally {
       setCarregando(false)
     }
@@ -242,6 +245,18 @@ function Votacao() {
     : candidatos.find((c) => c.nome === escolha)
       ? { ...candidatos.find((c) => c.nome === escolha), iniciais: iniciais(escolha) }
       : null
+
+  if (encerrada)
+    return (
+      <div className="etapa">
+        <section role="status" style={{ textAlign: 'center', padding: '48px 16px' }}>
+          <h2 className="titulo">Votação encerrada</h2>
+          <p className="apoio" style={{ maxWidth: 460, margin: '12px auto 0' }}>
+            A votação da CIPA foi encerrada e não é mais possível registrar votos. Obrigado a todos que participaram.
+          </p>
+        </section>
+      </div>
+    )
 
   if (etapa === 'fim')
     return (
