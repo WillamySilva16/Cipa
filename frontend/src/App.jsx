@@ -531,6 +531,14 @@ function Apuracao() {
 
   const maximo = res ? Math.max(1, ...res.itens.map((i) => i.votos)) : 1
   const pct = (v) => (res && res.totalVotos ? Math.round((v / res.totalVotos) * 100) : 0)
+  // posição de cada candidato (empatados dividem a mesma posição: 1, 2, 2, 4...); o voto em branco não entra
+  const posicao = useMemo(() => {
+    const m = new Map()
+    if (!res) return m
+    const ord = res.itens.filter((i) => i.candidato !== BRANCO).sort((a, b) => b.votos - a.votos)
+    ord.forEach((i, k) => m.set(i.candidato, k > 0 && i.votos === ord[k - 1].votos ? m.get(ord[k - 1].candidato) : k + 1))
+    return m
+  }, [res])
   const itens = res
     ? res.itens.filter((i) => normaliza(i.candidato === BRANCO ? 'voto em branco' : i.candidato).includes(normaliza(filtro)))
     : []
@@ -615,7 +623,13 @@ function Apuracao() {
                     {itens.map((i) => (
                       <li key={i.candidato} className={i.votos === maximo && i.votos > 0 ? 'lider' : ''}>
                         <div className="linha">
-                          <span>{i.candidato === BRANCO ? 'Voto em branco' : i.candidato}</span>
+                          <span
+                            aria-label={posicao.has(i.candidato) ? `${posicao.get(i.candidato)}º lugar` : 'sem posição'}
+                            style={{ flex: 'none', width: 34, fontWeight: 800, fontVariantNumeric: 'tabular-nums', color: i.votos === maximo && i.votos > 0 ? 'var(--azul)' : 'var(--suave)' }}
+                          >
+                            {posicao.get(i.candidato) ?? '—'}
+                          </span>
+                          <span style={{ flex: 1, minWidth: 0 }}>{i.candidato === BRANCO ? 'Voto em branco' : i.candidato}</span>
                           <b>{i.votos} <small>({pct(i.votos)}%)</small></b>
                         </div>
                         <div className="barra"><span style={{ width: `${(i.votos / maximo) * 100}%` }} /></div>
