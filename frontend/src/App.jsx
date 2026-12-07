@@ -54,6 +54,7 @@ const quando = (iso) =>
 
 const SEM_IP = 'Sem IP registrado'
 const MOSTRAR_QUEM_VOTOU = false   // lista nominal oculta (tela exibida a outras pessoas); mude para true para voltar a exibir
+const MOSTRAR_EXCEL = false   // botão "Baixar Excel" oculto; mude para true para voltar a exibir
 const MOSTRAR_POR_IP = false   // aba "Por IP" oculta; mude para true para voltar a exibir
 const LIMITE_ATENCAO = 5   // a partir de quantos votos no mesmo IP o destaque muda de cor
 
@@ -589,9 +590,11 @@ function Apuracao() {
                 </button>
               )}
             </div>
-            <button type="button" className="secundario baixar" onClick={exportar} disabled={baixando}>
-              <Baixar /> {baixando ? 'Gerando…' : 'Baixar Excel'}
-            </button>
+            {MOSTRAR_EXCEL && (
+              <button type="button" className="secundario baixar" onClick={exportar} disabled={baixando}>
+                <Baixar /> {baixando ? 'Gerando…' : 'Baixar Excel'}
+              </button>
+            )}
           </div>
           <div className="atualiza">
             {atualizado && (
