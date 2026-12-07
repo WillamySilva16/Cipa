@@ -53,6 +53,7 @@ const quando = (iso) =>
   iso ? new Date(iso).toLocaleString('pt-BR', { dateStyle: 'short', timeStyle: 'medium', timeZone: 'America/Sao_Paulo' }) : '—'
 
 const SEM_IP = 'Sem IP registrado'
+const MOSTRAR_QUEM_VOTOU = false   // lista nominal oculta (tela exibida a outras pessoas); mude para true para voltar a exibir
 const MOSTRAR_POR_IP = false   // aba "Por IP" oculta; mude para true para voltar a exibir
 const LIMITE_ATENCAO = 5   // a partir de quantos votos no mesmo IP o destaque muda de cor
 
@@ -577,9 +578,11 @@ function Apuracao() {
               <button type="button" role="tab" aria-selected={aba === 'resultado'} className={aba === 'resultado' ? 'ativa' : ''} onClick={() => setAba('resultado')}>
                 Resultado
               </button>
-              <button type="button" role="tab" aria-selected={aba === 'quem'} className={aba === 'quem' ? 'ativa' : ''} onClick={() => setAba('quem')}>
-                Quem votou <span className="contador">{lista.length}</span>
-              </button>
+              {MOSTRAR_QUEM_VOTOU && (
+                <button type="button" role="tab" aria-selected={aba === 'quem'} className={aba === 'quem' ? 'ativa' : ''} onClick={() => setAba('quem')}>
+                  Quem votou <span className="contador">{lista.length}</span>
+                </button>
+              )}
               {MOSTRAR_POR_IP && (
                 <button type="button" role="tab" aria-selected={aba === 'ip'} className={aba === 'ip' ? 'ativa' : ''} onClick={() => setAba('ip')}>
                   Por IP <span className="contador">{grupos.length}</span>
@@ -702,7 +705,7 @@ function Apuracao() {
             </div>
           )}
 
-          {aba === 'quem' && (
+          {MOSTRAR_QUEM_VOTOU && aba === 'quem' && (
             <div role="tabpanel">
               <p className="nota-sigilo">
                 <Cadeado />
