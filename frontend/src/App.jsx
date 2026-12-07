@@ -53,6 +53,7 @@ const quando = (iso) =>
   iso ? new Date(iso).toLocaleString('pt-BR', { dateStyle: 'short', timeStyle: 'medium', timeZone: 'America/Sao_Paulo' }) : '—'
 
 const SEM_IP = 'Sem IP registrado'
+const MOSTRAR_POR_IP = false   // aba "Por IP" oculta; mude para true para voltar a exibir
 const LIMITE_ATENCAO = 5   // a partir de quantos votos no mesmo IP o destaque muda de cor
 
 /** Agrupa quem votou por IP. É só a lista de participação: nada aqui sabe em quem cada pessoa votou. */
@@ -579,9 +580,11 @@ function Apuracao() {
               <button type="button" role="tab" aria-selected={aba === 'quem'} className={aba === 'quem' ? 'ativa' : ''} onClick={() => setAba('quem')}>
                 Quem votou <span className="contador">{lista.length}</span>
               </button>
-              <button type="button" role="tab" aria-selected={aba === 'ip'} className={aba === 'ip' ? 'ativa' : ''} onClick={() => setAba('ip')}>
-                Por IP <span className="contador">{grupos.length}</span>
-              </button>
+              {MOSTRAR_POR_IP && (
+                <button type="button" role="tab" aria-selected={aba === 'ip'} className={aba === 'ip' ? 'ativa' : ''} onClick={() => setAba('ip')}>
+                  Por IP <span className="contador">{grupos.length}</span>
+                </button>
+              )}
             </div>
             <button type="button" className="secundario baixar" onClick={exportar} disabled={baixando}>
               <Baixar /> {baixando ? 'Gerando…' : 'Baixar Excel'}
@@ -641,7 +644,7 @@ function Apuracao() {
             </div>
           )}
 
-          {aba === 'ip' && (
+          {MOSTRAR_POR_IP && aba === 'ip' && (
             <div role="tabpanel">
               <p className="nota-sigilo">
                 <Cadeado />
